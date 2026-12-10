@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sistema de Gestión - Iniciar Sesión</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/core.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="/js/security.js"></script>
+<script src="/js/vendor.js"></script>
+
+            <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary, #0f0f1a);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-page { width: 100%; max-width: 420px; }
+        .login-card {
+            background: var(--bg-card, #1a1a2e);
+            border: 1px solid var(--border-color, #2a2a4a);
+            border-radius: 16px;
+            padding: 40px 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .login-header { text-align: center; margin-bottom: 32px; }
+        .login-logo {
+            width: 72px; height: 72px;
+            background: linear-gradient(135deg, var(--primary, #7c3aed), var(--accent, #06b6d4));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px;
+        }
+        .login-logo i { font-size: 32px; color: #fff; }
+        .login-header h1 { color: var(--text-primary, #f1f5f9); font-size: 24px; font-weight: 800; letter-spacing: 2px; }
+        .login-header p { color: var(--text-secondary, #94a3b8); font-size: 14px; margin-top: 4px; }
+        .login-error {
+            background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px;
+        }
+        .login-success {
+            background: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 8px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block; font-size: 13px; font-weight: 600;
+            color: var(--text-secondary, #94a3b8); margin-bottom: 6px;
+        }
+        .form-group label i { width: 16px; color: var(--primary, #7c3aed); }
+        .form-group input {
+            width: 100%; padding: 12px 16px;
+            background: var(--bg-secondary, #16162a);
+            border: 2px solid var(--border-color, #2a2a4a);
+            color: var(--text-primary, #f1f5f9);
+            border-radius: 10px; font-size: 14px; transition: all 0.3s; outline: none;
+        }
+        .form-group input:focus { border-color: var(--primary, #7c3aed); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15); }
+        .form-group input::placeholder { color: var(--text-muted, #64748b); }
+        .btn-login {
+            width: 100%; padding: 14px; border: none; border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary, #7c3aed), var(--accent, #06b6d4));
+            color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-login:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4); }
+        .btn-login:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .loading-bar {
+            height: 3px; background: var(--border-color, #2a2a4a); border-radius: 2px; margin-top: 16px; overflow: hidden; display: none;
+        }
+        .loading-bar.active { display: block; }
+        .loading-bar::after {
+            content: ''; display: block; height: 100%; width: 30%;
+            background: linear-gradient(90deg, var(--primary, #7c3aed), var(--accent, #06b6d4));
+            border-radius: 2px; animation: loading 1s ease-in-out infinite;
+        }
+        @keyframes loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+        .login-footer { text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color, #2a2a4a); }
+        .login-footer p { color: var(--text-muted, #64748b); font-size: 12px; margin-bottom: 8px; }
+        .test-users { display: flex; flex-direction: column; gap: 4px; }
+        .test-users span { color: var(--text-muted, #64748b); font-size: 12px; }
+        .test-users strong { color: var(--text-secondary, #94a3b8); }
+    </style>
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-hard-hat"></i>
+                </div>
+                <h1>Gestor-de-Trabajadores</h1>
+                <p>Sistema de Gesti&oacute;n de Trabajadores</p>
+            </div>
+            <form id="loginForm" autocomplete="off">
+                <div id="loginError" class="login-error" style="display:none;"></div>
+                <div id="loginSuccess" class="login-success" style="display:none;"></div>
+                <div class="form-group">
+                    <label for="username"><i class="fas fa-user"></i> Usuario</label>
+                    <input type="text" id="username" placeholder="Ingresa tu usuario" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> Contrase&ntilde;a</label>
+                    <input type="password" id="password" placeholder="Ingresa tu contrase&ntilde;a" required autocomplete="off">
+                </div>
+                <button type="submit" id="btnLogin" class="btn-login">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesi&oacute;n
+                </button>
+                <div id="loadingBar" class="loading-bar"></div>
+            </form>
+            <div class="login-footer"><p>Acceso seguro mediante el servidor de autenticacion Gestor-de-Trabajadores.</p></div>
+        </div>
+    </div>
+    <script>
+        (function() {
+            var API_BASE = window.location.origin + '/api';
+            var SESSION_KEY = 'Gestor-de-Trabajadores_v16_session';
+            var rutas = {
+                jefe_general: 'pages/jefe_general/jefe_general.html',
+                admin: 'pages/programadora/programadora.html',
+                programador: 'pages/programadora/programadora.html',
+                jefe_area: 'pages/jefe_area/jefe_area.html',
+                ing_sistema: 'pages/ing_sistema/ing_sistema.html'
+            };
+
+            function saveSession(data) {
+                localStorage.setItem(SESSION_KEY, JSON.stringify({
+                    accessToken: data.accessToken,
+                    refreshToken: data.refreshToken,
+                    usuario: data.usuario,
+                    loginTime: new Date().toISOString()
+                }));
+            }
+
+            function redirectForRole(role) {
+                window.location.href = rutas[role] || 'index.html';
+            }
+
+            function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
+            async function apiLogin(username, password) {
+                var response = await fetch(API_BASE + '/auth/login', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username, password: password, rememberMe: false })
+                });
+                var data = await response.json().catch(function() { return {}; });
+                if (!response.ok && response.status !== 202) throw new Error(data.message || 'No fue posible iniciar sesion');
+                return data;
+            }
+
+            async function apiVerify2FA(challengeToken, token, trustDevice) {
+                var response = await fetch(API_BASE + '/auth/2fa/verify-login', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ challengeToken: challengeToken, token: token, trustDevice: trustDevice })
+                });
+                var data = await response.json().catch(function() { return {}; });
+                if (!response.ok) throw new Error(data.message || 'Codigo 2FA invalido');
+                return data;
+            }
+
+            async function verificarSesion() {
+                var raw = localStorage.getItem(SESSION_KEY);
+                if (!raw) return;
+                try {
+                    var session = JSON.parse(raw);
+                    if (session.accessToken && session.usuario && session.usuario.rol) redirectForRole(session.usuario.rol);
+                    else clearSession();
+                } catch (e) { clearSession(); }
+            }
+
+            document.getElementById('loginForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                var btn = document.getElementById('btnLogin');
+                var err = document.getElementById('loginError');
+                var success = document.getElementById('loginSuccess');
+                var bar = document.getElementById('loadingBar');
+                var username = document.getElementById('username').value.trim().toLowerCase();
+                var password = document.getElementById('password').value;
+                err.style.display = 'none'; success.style.display = 'none';
+                if (!username || !password) { err.textContent = 'Usuario y contrasena son obligatorios.'; err.style.display = 'block'; return; }
+                btn.disabled = true; bar.classList.add('active'); btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+                try {
+                    var result = await apiLogin(username, password);
+                    if (result.requires2FA) {
+                        var code = window.prompt('Ingresa el codigo de tu aplicacion de autenticacion. Tambien puedes usar un codigo de respaldo:');
+                        if (!code) throw new Error('Se requiere el codigo 2FA para continuar.');
+                        var trust = window.confirm('¿Deseas confiar en este dispositivo durante futuras sesiones?');
+                        result = await apiVerify2FA(result.data.challengeToken, code.trim(), trust);
+                    }
+                    if (!result.success || !result.data || !result.data.accessToken) throw new Error(result.message || 'Respuesta de autenticacion invalida');
+                    saveSession(result.data);
+                    success.textContent = 'Bienvenido ' + (result.data.usuario.nombre || username) + '.';
+                    success.style.display = 'block';
+                    setTimeout(function() { redirectForRole(result.data.usuario.rol); }, 250);
+                } catch (error) {
+                    err.textContent = error.message || 'No fue posible iniciar sesion.';
+                    err.style.display = 'block';
+                } finally {
+                    bar.classList.remove('active'); btn.disabled = false; btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Iniciar Sesion';
+                }
+            });
+
+            if (window.location.search.includes('logout=true')) {
+                clearSession();
+                var successMsg = document.getElementById('loginSuccess');
+                if (successMsg) { successMsg.textContent = 'Sesion cerrada correctamente'; successMsg.style.display = 'block'; }
+                if (window.history && window.history.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            verificarSesion();
+        })();
+    </script>
+</body>
+</html>

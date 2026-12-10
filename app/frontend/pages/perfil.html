@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestion - Mi Perfil</title>
+    <meta name="description" content="GestiÃ³n de perfil de usuario - Gestion">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/core.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Bar -->
+    <div class="loading-bar" id="loadingBar"></div>
+
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo"></div>
+                <h2>Gestion<span>v14</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">NavegaciÃ³n</div>
+                <a class="nav-link" href="#" onclick="window.location.href='/'"><i class="fas fa-arrow-left"></i><span>Volver al inicio</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar" style="background: #8b5cf6;">U</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Usuario</div>
+                        <div class="user-role" id="userRole">Cargando...</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 12px;">
+                    <button class="btn-icon" id="themeToggle" title="Cambiar tema" data-tooltip="Cambiar tema"><i class="fas fa-moon"></i></button>
+                    <button class="btn-icon" id="contrastToggle" title="Alto contraste" data-tooltip="Alto contraste"><i class="fas fa-eye"></i></button>
+                    <button class="btn-icon" id="kioskToggle" title="Modo quiosco" data-tooltip="Pantalla completa"><i class="fas fa-expand"></i></button>
+                    <button class="btn-icon" id="logoutBtn" title="Cerrar sesiÃ³n" data-tooltip="Cerrar sesiÃ³n"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1>Mi Perfil</h1>
+                    <p>InformaciÃ³n de la cuenta y configuraciÃ³n personal</p>
+                </div>
+            </div>
+
+            <!-- Profile Info -->
+            <div style="display: grid; grid-template-columns: 300px 1fr; gap: 24px;">
+                <!-- Avatar Card -->
+                <div class="content-card" style="text-align: center;">
+                    <div class="card-body">
+                        <div style="width: 120px; height: 120px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 700; color: white; margin: 0 auto 16px;" id="profileAvatar">U</div>
+                        <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;" id="profileName">Usuario</h2>
+                        <p style="color: var(--text-muted); font-size: 14px;" id="profileRole">Cargando...</p>
+                        <hr style="border-color: var(--border-light); margin: 16px 0;">
+                        <p style="font-size: 12px; color: var(--text-muted);">
+                            <i class="fas fa-calendar-alt"></i> Miembro desde: <span id="profileMemberSince">--</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Details -->
+                <div>
+                    <!-- Info -->
+                    <div class="content-card" style="margin-bottom: 16px;">
+                        <div class="card-header">
+                            <h3><i class="fas fa-id-card"></i> InformaciÃ³n de la cuenta</h3>
+                            <button class="btn btn-sm btn-secondary" onclick="mostrarCambioPassword()">
+                                <i class="fas fa-key"></i> Cambiar ContraseÃ±a
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                <div>
+                                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Nombre completo</label>
+                                    <div style="font-weight: 500;" id="infoNombre">--</div>
+                                </div>
+                                <div>
+                                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Nombre de usuario</label>
+                                    <div style="font-weight: 500;" id="infoUsername">--</div>
+                                </div>
+                                <div>
+                                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Rol</label>
+                                    <div><span class="badge badge-info" id="infoRol">--</span></div>
+                                </div>
+                                <div>
+                                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Estado</label>
+                                    <div><span class="badge badge-success" id="infoEstado">Activo</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sessions -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-globe"></i> Dispositivos conectados</h3>
+                            <button class="btn btn-sm btn-secondary" onclick="cargarSesiones()">
+                                <i class="fas fa-sync-alt"></i> Actualizar
+                            </button>
+                        </div>
+                        <div class="card-body" id="sessionsContainer">
+                            <p style="color: var(--text-muted); font-size: 13px; text-align:center;padding:10px">
+                                <i class="fas fa-spinner fa-spin"></i> Cargando sesiones...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay"></div>
+
+    <script src="/js/security.js"></script>
+<script src="/js/app.js"></script>
+    <script src="/pages/js/cuenta.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Logout - marcamos como configurado
+        var btn = document.getElementById('logoutBtn');
+        if (btn) {
+            btn.setAttribute('data-logout-configured', 'true');
+            btn.onclick = function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Â¿Cerrar sesiÃ³n?',
+                        text: 'Se cerrarÃ¡ tu sesiÃ³n actual',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#ef4444',
+                        cancelButtonColor: '#6b7280',
+                        confirmButtonText: 'SÃ­, cerrar sesiÃ³n',
+                        cancelButtonText: 'Cancelar'
+                    }).then(function(result) {
+                        if (result.isConfirmed) {
+                            localStorage.removeItem('Gestion_v14_session');
+                            localStorage.removeItem('Gestion_token');
+                            localStorage.removeItem('Gestion_lastPage');
+                            window.location.replace('/');
+                        }
+                    });
+                } else {
+                    localStorage.removeItem('Gestion_v14_session');
+                    localStorage.removeItem('Gestion_token');
+                    localStorage.removeItem('Gestion_lastPage');
+                    window.location.replace('/');
+                }
+            };
+        }
+
+        // Cargar datos del perfil desde la sesiÃ³n local
+        try {
+            var sessionData = JSON.parse(localStorage.getItem('Gestion_v14_session'));
+            if (sessionData && sessionData.usuario) {
+                var user = sessionData.usuario;
+                var initials = (user.nombre || user.username || 'U').charAt(0).toUpperCase();
+                
+                document.getElementById('userName').textContent = user.nombre || user.username || 'Usuario';
+                document.getElementById('userRole').textContent = user.rol || '---';
+                document.getElementById('userAvatar').textContent = initials;
+                
+                document.getElementById('profileAvatar').textContent = initials;
+                document.getElementById('profileName').textContent = user.nombre || user.username || 'Usuario';
+                document.getElementById('profileRole').textContent = user.rol || '---';
+                document.getElementById('infoNombre').textContent = user.nombre || '---';
+                document.getElementById('infoUsername').textContent = user.username || '---';
+                document.getElementById('infoRol').textContent = user.rol || '---';
+                document.getElementById('infoEstado').textContent = 'Activo';
+                
+                var fecha = user.createdAt ? new Date(user.createdAt).toLocaleDateString('es-CO') : 'Hoy';
+                document.getElementById('profileMemberSince').textContent = fecha;
+            }
+        } catch(e) {
+            console.error('Error cargando perfil:', e);
+        }
+
+        // Cargar sesiones activas
+        if (typeof cargarSesiones === 'function') {
+            cargarSesiones();
+        }
+    });
+    </script>
+</body>
+</html>
+
+

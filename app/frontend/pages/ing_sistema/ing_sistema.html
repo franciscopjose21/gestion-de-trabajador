@@ -1,0 +1,339 @@
+﻿<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestion - Ingeniero de Sistemas</title>
+    <meta name="description" content="Panel del Ingeniero de Sistemas - Administración técnica">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="ing_sistema.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Bar -->
+    <div class="loading-bar" id="loadingBar"></div>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo"></div>
+                <h2>Gestion<span>v14</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">Navegación</div>
+                <a class="nav-link active" href="#" data-page="dashboard"><i class="fas fa-tachometer-alt"></i><span>Panel Técnico</span></a>
+                <a class="nav-link" href="#" data-page="usuarios"><i class="fas fa-users-cog"></i><span>Usuarios</span></a>
+                <a class="nav-link" href="#" data-page="auditoria"><i class="fas fa-history"></i><span>Auditoría</span></a>
+                <a class="nav-link" href="#" data-page="config"><i class="fas fa-cogs"></i><span>Configuración</span></a>
+                <div class="nav-section" style="margin-top: 16px;">Monitoreo</div>
+                <a class="nav-link" href="#" data-page="logs"><i class="fas fa-terminal"></i><span>Logs del Sistema</span></a>
+                <a class="nav-link" href="#" data-page="backups"><i class="fas fa-database"></i><span>Backups</span></a>
+                <a class="nav-link" href="#" data-page="sesiones"><i class="fas fa-globe"></i><span>Sesiones Activas</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar" style="background: #8b5cf6;">IS</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Ing. Sistemas</div>
+                        <div class="user-role" id="userRole">Ingeniero de Sistemas</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 12px;">
+                    <button class="btn-icon" id="themeToggle" title="Cambiar tema"><i class="fas fa-moon"></i></button>
+                    <button class="btn-icon" id="contrastToggle" title="Alto contraste"><i class="fas fa-eye"></i></button>
+                    <button class="btn-icon" id="kioskToggle" title="Modo quiosco"><i class="fas fa-expand"></i></button>
+                    <button class="btn-icon" id="logoutBtn" title="Cerrar sesión"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <!-- Main -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1>Panel de Administración Técnica</h1>
+                    <p>Gestión del sistema, usuarios y monitoreo</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="ejecutarBackup()">
+                        <i class="fas fa-database"></i> Backup Ahora
+                    </button>
+                    <button class="btn btn-primary" onclick="refrescarTodo()">
+                        <i class="fas fa-sync-alt"></i> Refrescar
+                    </button>
+                </div>
+            </div>
+            <!-- TABS de navegación interna -->
+            <div class="content-card" style="margin-bottom: 24px;">
+                <div class="card-header" style="flex-wrap: wrap;">
+                    <div style="display: flex; gap: 4px; flex-wrap: wrap;" id="tabButtons">
+                        <button class="btn btn-sm tab-btn active" data-tab="dashboard" onclick="cambiarTab('dashboard')" style="background: var(--primary); color: white;">
+                            <i class="fas fa-tachometer-alt"></i> Panel Técnico
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="usuarios" onclick="cambiarTab('usuarios')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-users-cog"></i> Usuarios
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="auditoria" onclick="cambiarTab('auditoria')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-history"></i> Auditoría
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="config" onclick="cambiarTab('config')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-cogs"></i> Configuración
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="logs" onclick="cambiarTab('logs')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-terminal"></i> Logs del Sistema
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="backups" onclick="cambiarTab('backups')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-database"></i> Backups
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="sesiones" onclick="cambiarTab('sesiones')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-globe"></i> Sesiones Activas
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- TAB: Dashboard (Panel Técnico) -->
+                    <div class="tab-content active" id="tabDashboard">
+                        <!-- Health Checks -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px;" id="servicesStatus">
+                            <div class="service-status">
+                                <span class="status-dot online"></span>
+                                <div>
+                                    <div class="service-name">MongoDB</div>
+                                    <div class="service-detail">Conectado</div>
+                                </div>
+                            </div>
+                            <div class="service-status">
+                                <span class="status-dot online"></span>
+                                <div>
+                                    <div class="service-name">Email</div>
+                                    <div class="service-detail">Configurado</div>
+                                </div>
+                            </div>
+                            <div class="service-status">
+                                <span class="status-dot online"></span>
+                                <div>
+                                    <div class="service-name">Redis</div>
+                                    <div class="service-detail">Conectado</div>
+                                </div>
+                            </div>
+                            <div class="service-status">
+                                <span class="status-dot online"></span>
+                                <div>
+                                    <div class="service-name">WebSocket</div>
+                                    <div class="service-detail">Activo</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Stats Grid -->
+                        <div class="stats-grid" id="statsGrid">
+                            <div class="stat-card blue">
+                                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                                <div class="stat-value" id="totalUsuarios">0</div>
+                                <div class="stat-label">Usuarios Registrados</div>
+                                <div class="stat-bg-icon"><i class="fas fa-users"></i></div>
+                            </div>
+                            <div class="stat-card green">
+                                <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                                <div class="stat-value" id="usuariosActivos">0</div>
+                                <div class="stat-label">Usuarios Activos</div>
+                                <div class="stat-bg-icon"><i class="fas fa-user-check"></i></div>
+                            </div>
+                            <div class="stat-card yellow">
+                                <div class="stat-icon"><i class="fas fa-history"></i></div>
+                                <div class="stat-value" id="totalLogs">0</div>
+                                <div class="stat-label">Eventos de Auditoría</div>
+                                <div class="stat-bg-icon"><i class="fas fa-history"></i></div>
+                            </div>
+                            <div class="stat-card red">
+                                <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                                <div class="stat-value" id="intentosFallidos">0</div>
+                                <div class="stat-label">Intentos Fallidos (hoy)</div>
+                                <div class="stat-bg-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                            </div>
+                        </div>
+                        <!-- Métricas del Sistema -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                            <div class="content-card">
+                                <div class="card-body" style="text-align: center;">
+                                    <div class="metric-label">Uso de CPU</div>
+                                    <div class="metric-value" id="cpuUsage">0%</div>
+                                    <div style="height: 4px; background: var(--bg-tertiary); border-radius: 2px; margin-top: 8px; overflow: hidden;">
+                                        <div id="cpuBar" style="height: 100%; width: 0%; background: var(--primary); border-radius: 2px; transition: width 0.5s;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="content-card">
+                                <div class="card-body" style="text-align: center;">
+                                    <div class="metric-label">Memoria Usada</div>
+                                    <div class="metric-value" id="memoryUsage">0 MB</div>
+                                    <div style="height: 4px; background: var(--bg-tertiary); border-radius: 2px; margin-top: 8px; overflow: hidden;">
+                                        <div id="memoryBar" style="height: 100%; width: 0%; background: var(--success); border-radius: 2px; transition: width 0.5s;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="content-card">
+                                <div class="card-body" style="text-align: center;">
+                                    <div class="metric-label">Conexiones Activas</div>
+                                    <div class="metric-value" id="activeConnections">0</div>
+                                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+                                        <i class="fas fa-users"></i> Sesiones simultáneas
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- TAB: Usuarios -->
+                    <div class="tab-content" id="tabUsuarios">
+                        <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-sm btn-primary" onclick="crearUsuario()"><i class="fas fa-plus"></i> Nuevo Usuario</button>
+                            <div class="search-box" style="max-width: 250px;">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchUsuarios" placeholder="Buscar usuarios..." oninput="cargarUsuarios(1)">
+                            </div>
+                            <select class="form-control" id="filtroEstadoUsuario" onchange="cargarUsuarios(1)" style="min-width: 130px;">
+                                <option value="">Todos</option>
+                                <option value="activo">Activos</option>
+                                <option value="inactivo">Inactivos</option>
+                            </select>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table responsive-cards">
+                                <thead><tr><th>Nombre</th><th>Username</th><th>Rol</th><th>Estado</th><th>Último Acceso</th><th>Acciones</th></tr></thead>
+                                <tbody id="usuariosTableBody">
+                                    <tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Cargando usuarios...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="usuariosPagination"></div>
+                    </div>
+                    <!-- TAB: Auditoría -->
+                    <div class="tab-content" id="tabAuditoria">
+                        <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <select class="form-control" id="filtroAccionAudit" onchange="cargarAuditoria(1)" style="min-width: 150px;">
+                                <option value="">Todas las acciones</option>
+                                <option value="login">Inicio de sesión</option>
+                                <option value="logout">Cierre de sesión</option>
+                                <option value="crear">Creación</option>
+                                <option value="actualizar">Actualización</option>
+                                <option value="eliminar">Eliminación</option>
+                            </select>
+                            <select class="form-control" id="filtroExitoAudit" onchange="cargarAuditoria(1)" style="min-width: 120px;">
+                                <option value="">Todos</option>
+                                <option value="true">Exitosos</option>
+                                <option value="false">Fallidos</option>
+                            </select>
+                            <button class="btn btn-sm btn-secondary" onclick="exportarAuditoria()"><i class="fas fa-download"></i> Exportar</button>
+                        </div>
+                        <div id="auditoriaContainer">
+                            <div style="text-align: center; padding: 40px; color: var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Cargando auditoría...</div>
+                        </div>
+                        <div class="pagination" id="auditoriaPagination"></div>
+                    </div>
+                    <!-- TAB: Configuración -->
+                    <div class="tab-content" id="tabConfig">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 16px;">
+                            <div class="config-seccion">
+                                <h4><i class="fas fa-server" style="color: var(--primary);"></i> Servidor</h4>
+                                <div class="config-row"><span class="config-label">Puerto API</span><span class="config-value">3000</span></div>
+                                <div class="config-row"><span class="config-label">Entorno</span><span class="config-value">Desarrollo</span></div>
+                                <div class="config-row"><span class="config-label">Versión</span><span class="config-value">v14.0.0</span></div>
+                                <div class="config-row"><span class="config-label">Tiempo de actividad</span><span class="config-value" id="uptimeDisplay">--</span></div>
+                            </div>
+                            <div class="config-seccion">
+                                <h4><i class="fas fa-database" style="color: var(--success);"></i> Base de Datos</h4>
+                                <div class="config-row"><span class="config-label">Motor</span><span class="config-value">MongoDB</span></div>
+                                <div class="config-row"><span class="config-label">Estado</span><span class="config-value"><span class="badge badge-success">Conectado</span></span></div>
+                                <div class="config-row"><span class="config-label">Host</span><span class="config-value">localhost:27017</span></div>
+                                <div class="config-row"><span class="config-label">Nombre DB</span><span class="config-value">Gestion_v14</span></div>
+                            </div>
+                            <div class="config-seccion">
+                                <h4><i class="fas fa-shield-alt" style="color: var(--warning);"></i> Seguridad</h4>
+                                <div class="config-row"><span class="config-label">Expiración de tokens</span><span class="config-value">15 minutos</span></div>
+                                <div class="config-row"><span class="config-label">Expiración refresh token</span><span class="config-value">7 días</span></div>
+                                <div class="config-row"><span class="config-label">Máx. intentos fallidos</span><span class="config-value">5</span></div>
+                                <div class="config-row"><span class="config-label">Política contraseñas</span><span class="config-value">Fuerte (8+ chars, especiales)</span></div>
+                            </div>
+                            <div class="config-seccion">
+                                <h4><i class="fas fa-envelope" style="color: var(--info);"></i> Notificaciones</h4>
+                                <div class="config-row"><span class="config-label">Servicio Email</span><span class="config-value" style="color: var(--warning);">No configurado</span></div>
+                                <div class="config-row"><span class="config-label">Recordatorios</span><span class="config-value">Activados</span></div>
+                                <div class="config-row"><span class="config-label">Alertas seguridad</span><span class="config-value">Activadas</span></div>
+                            </div>
+                            <div class="config-seccion">
+                                <h4><i class="fas fa-paint-brush" style="color: var(--accent);"></i> Apariencia</h4>
+                                <div class="config-row"><span class="config-label">Tema actual</span><span class="config-value" id="configTema">Oscuro</span></div>
+                                <div class="config-row"><span class="config-label">Alto contraste</span><span class="config-value" id="configContraste">No</span></div>
+                                <div class="config-row" style="justify-content: flex-end; gap: 8px; border-bottom: none; padding-top: 12px;">
+                                    <button class="btn btn-sm btn-secondary" onclick="alternarContraste()"><i class="fas fa-eye"></i> Alternar contraste</button>
+                                    <button class="btn btn-sm btn-secondary" onclick="location.reload()"><i class="fas fa-sync-alt"></i> Recargar</button>
+                                </div>
+                            </div>
+                            <div class="config-seccion">
+                                <h4><i class="fas fa-tools" style="color: var(--error);"></i> Mantenimiento</h4>
+                                <div class="config-row"><span class="config-label">Modo mantenimiento</span><span class="config-value"><span class="badge badge-success">Desactivado</span></span></div>
+                                <div class="config-row" style="justify-content: flex-end; gap: 8px; border-bottom: none; padding-top: 12px;">
+                                    <button class="btn btn-sm btn-secondary" onclick="mostrarToast('🔧 Limpiando caché...', 'info')"><i class="fas fa-broom"></i> Limpiar caché</button>
+                                    <button class="btn btn-sm btn-danger" onclick="confirmarReinicio()"><i class="fas fa-power-off"></i> Reiniciar servicios</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- TAB: Logs del Sistema -->
+                    <div class="tab-content" id="tabLogs">
+                        <div class="content-card" style="margin-bottom: 24px;">
+                            <div class="card-header">
+                                <h3><i class="fas fa-terminal" style="color: var(--info);"></i> Logs del Sistema (Tiempo Real)</h3>
+                                <div>
+                                    <button class="btn btn-sm btn-secondary" onclick="toggleLogs()">
+                                        <i class="fas fa-pause"></i> <span id="logToggleText">Pausar</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary" onclick="clearLogs()">
+                                        <i class="fas fa-eraser"></i> Limpiar
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="log-terminal" id="logTerminal" style="max-height: 500px;">
+                                    <div class="log-line">
+                                        <span class="log-time">[Sistema]</span>
+                                        <span class="log-level-info"> Logs del sistema en tiempo real</span>
+                                    </div>
+                                    <div class="log-line">
+                                        <span class="log-time">[Sistema]</span>
+                                        <span class="log-level-info"> Conectado al servidor de logs</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- TAB: Backups -->
+                    <div class="tab-content" id="tabBackups">
+                        <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-sm btn-primary" onclick="crearBackup()"><i class="fas fa-plus"></i> Crear Backup</button>
+                            <button class="btn btn-sm btn-secondary" onclick="programarBackup()"><i class="fas fa-clock"></i> Programar</button>
+                        </div>
+                        <div id="backupsList">
+                            <div style="text-align: center; padding: 20px; color: var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Cargando backups...</div>
+                        </div>
+                    </div>
+                    <!-- TAB: Sesiones Activas -->
+                    <div class="tab-content" id="tabSesiones">
+                        <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-sm btn-danger" onclick="cerrarTodasSesiones()"><i class="fas fa-times-circle"></i> Cerrar todas las sesiones</button>
+                            <button class="btn btn-sm btn-secondary" onclick="cargarSesiones()"><i class="fas fa-sync-alt"></i> Actualizar</button>
+                        </div>
+                        <div id="sesionesContainer">
+                            <div style="text-align: center; padding: 40px; color: var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Cargando sesiones activas...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/security.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="ing_sistema.js"></script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nómina - Sistema de Gestion</title>
+    <link rel="stylesheet" href="/css/core.min.css">
+    <link rel="stylesheet" href="nomina.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <div id="nomina-app">
+        <div class="nomina-header">
+            <div class="header-left">
+                <h1><i class="fas fa-file-invoice-dollar"></i> Nómina</h1>
+                <p class="subtitle">Gestión de liquidación y pago de nómina</p>
+            </div>
+            <div class="header-right">
+                <div class="periodo-selector">
+                    <button class="btn btn-sm" onclick="cambiarMes(-1)"><i class="fas fa-chevron-left"></i></button>
+                    <span id="periodoActual" class="periodo-label"></span>
+                    <button class="btn btn-sm" onclick="cambiarMes(1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <button class="btn btn-primary" onclick="abrirModalLiquidar()">
+                    <i class="fas fa-plus"></i> Nueva Liquidación
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-icon bg-blue"><i class="fas fa-users"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalNominas">0</span>
+                    <span class="stat-label">Total Nóminas</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-green"><i class="fas fa-hand-holding-usd"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalDevengado">$0</span>
+                    <span class="stat-label">Total Devengado</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-red"><i class="fas fa-minus-circle"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalDeducciones">$0</span>
+                    <span class="stat-label">Total Deducciones</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-yellow"><i class="fas fa-money-bill-wave"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalNeto">$0</span>
+                    <span class="stat-label">Neto a Pagar</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-purple"><i class="fas fa-building"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalEmpleador">$0</span>
+                    <span class="stat-label">Costo Empleador</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-indigo"><i class="fas fa-gift"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalPrestaciones">$0</span>
+                    <span class="stat-label">Prestaciones</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="filtros-bar">
+            <div class="filtro-group">
+                <select id="filtroEstado" onchange="cargarNominas()">
+                    <option value="">Todos los estados</option>
+                    <option value="borrador">Borrador</option>
+                    <option value="pendiente_aprobar">Pendiente Aprobar</option>
+                    <option value="aprobada">Aprobada</option>
+                    <option value="rechazada">Rechazada</option>
+                    <option value="pagada">Pagada</option>
+                    <option value="anulada">Anulada</option>
+                </select>
+                <input type="text" id="filtroBusqueda" placeholder="Buscar trabajador..." oninput="debounceBuscar()">
+                <button class="btn btn-secondary" onclick="cargarNominas()"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="acciones-bar">
+                <button class="btn btn-secondary" onclick="exportarExcel()"><i class="fas fa-file-excel"></i> Exportar</button>
+                <button class="btn btn-secondary" onclick="abrirLiquidacionMultiple()"><i class="fas fa-layer-group"></i> Liquidar Todos</button>
+                <button class="btn btn-secondary" onclick="actualizarStats()"><i class="fas fa-sync-alt"></i> Refrescar</button>
+            </div>
+        </div>
+
+        <div class="table-container" id="nominasTableContainer">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Trabajador</th>
+                        <th>Período</th>
+                        <th>Salario Base</th>
+                        <th>Devengado</th>
+                        <th>Deducciones</th>
+                        <th>Neto a Pagar</th>
+                        <th>Costo Emp.</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="nominasTableBody">
+                    <tr><td colspan="10" class="text-center">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- Modal Liquidación Individual -->
+    <div id="modalLiquidar" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2><i class="fas fa-calculator"></i> <span id="modalLiquidarTitle">Nueva Liquidación</span></h2>
+                <button class="modal-close" onclick="cerrarModal('modalLiquidar')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="formLiquidar">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Trabajador</label>
+                            <select id="liqTrabajador" required onchange="previsualizarLiquidacion()">
+                                <option value="">Seleccione un trabajador...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Período</label>
+                            <select id="liqPeriodo" required onchange="previsualizarLiquidacion()"></select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Días Laborados</label>
+                            <input type="number" id="liqDias" value="30" min="1" max="30" onchange="previsualizarLiquidacion()">
+                        </div>
+                        <div class="form-group">
+                            <label>Riesgo ARL</label>
+                            <select id="liqRiesgo" onchange="previsualizarLiquidacion()">
+                                <option value="1">Riesgo I - Mínimo (0.522%)</option>
+                                <option value="2">Riesgo II - Bajo (1.044%)</option>
+                                <option value="3" selected>Riesgo III - Medio (2.436%)</option>
+                                <option value="4">Riesgo IV - Alto (4.350%)</option>
+                                <option value="5">Riesgo V - Máximo (6.960%)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Método de Pago</label>
+                            <select id="liqMetodoPago">
+                                <option value="transferencia">Transferencia</option>
+                                <option value="efectivo">Efectivo</option>
+                                <option value="cheque">Cheque</option>
+                                <option value="nomina_electronica">Nómina Electrónica</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Horas Extras -->
+                    <div class="section-title">Horas Extras</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Diurnas (horas)</label>
+                            <input type="number" id="liqHD" value="0" min="0" onchange="previsualizarLiquidacion()">
+                        </div>
+                        <div class="form-group">
+                            <label>Nocturnas (horas)</label>
+                            <input type="number" id="liqHN" value="0" min="0" onchange="previsualizarLiquidacion()">
+                        </div>
+                        <div class="form-group">
+                            <label>Festivas (horas)</label>
+                            <input type="number" id="liqHF" value="0" min="0" onchange="previsualizarLiquidacion()">
+                        </div>
+                        <div class="form-group">
+                            <label>Recargo Nocturno (horas)</label>
+                            <input type="number" id="liqHR" value="0" min="0" onchange="previsualizarLiquidacion()">
+                        </div>
+                    </div>
+
+                    <!-- Bonificaciones y Otros -->
+                    <div class="section-title">Bonificaciones y Otros Pagos</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Bonificaciones ($)</label>
+                            <input type="number" id="liqBonos" value="0" min="0" onchange="previsualizarLiquidacion()">
+                        </div>
+                        <div class="form-group">
+                            <label>Comisiones ($)</label>
+                            <input type="number" id="liqComisiones" value="0" min="0" onchange="previsualizarLiquidacion()">
+                        </div>
+                        <div class="form-group">
+                            <label>Viáticos ($)</label>
+                            <input type="number" id="liqViaticos" value="0" min="0" onchange="previsualizarLiquidacion()">
+                        </div>
+                    </div>
+
+                    <!-- Deducciones Adicionales -->
+                    <div class="section-title">Deducciones Adicionales</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Préstamos ($)</label>
+                            <input type="number" id="liqPrestamos" value="0" min="0" onchange="previsualizarLiquidacion()">
+                        </div>
+                        <div class="form-group">
+                            <label>Libranzas ($)</label>
+                            <input type="number" id="liqLibranzas" value="0" min="0" onchange="previsualizarLiquidacion()">
+                        </div>
+                        <div class="form-group">
+                            <label>Notas</label>
+                            <input type="text" id="liqNotas" placeholder="Notas u observaciones">
+                        </div>
+                    </div>
+
+                    <!-- Vista Previa -->
+                    <div id="vistaPrevia" class="vista-previa" style="display:none;">
+                        <div class="section-title">Vista Previa de Liquidación</div>
+                        <div class="preview-grid" id="previewContent"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="cerrarModal('modalLiquidar')">Cancelar</button>
+                <button class="btn btn-primary" onclick="guardarLiquidacion()" id="btnGuardarLiquidacion">
+                    <i class="fas fa-save"></i> Guardar Liquidación
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detalle Nómina -->
+    <div id="modalDetalle" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-invoice"></i> Detalle de Nómina</h2>
+                <button class="modal-close" onclick="cerrarModal('modalDetalle')">&times;</button>
+            </div>
+            <div class="modal-body" id="detalleContent">
+                <div class="text-center"><i class="fas fa-spinner fa-spin"></i> Cargando...</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="cerrarModal('modalDetalle')">Cerrar</button>
+                <button class="btn btn-primary" onclick="descargarPDF()"><i class="fas fa-file-pdf"></i> Descargar PDF</button>
+                <button class="btn btn-success" onclick="cambiarEstadoNomina(null, 'pagada')"><i class="fas fa-check-circle"></i> Marcar Pagada</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Liquidación Múltiple -->
+    <div id="modalLiquidacionMultiple" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-layer-group"></i> Liquidación Múltiple</h2>
+                <button class="modal-close" onclick="cerrarModal('modalLiquidacionMultiple')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Seleccione los trabajadores a liquidar para el período actual:</p>
+                <div id="trabajadoresChecklist" class="checklist"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="cerrarModal('modalLiquidacionMultiple')">Cancelar</button>
+                <button class="btn btn-primary" onclick="ejecutarLiquidacionMultiple()">
+                    <i class="fas fa-play"></i> Ejecutar
+                </button>
+            </div>
+        </div>
+                    
+    </div>
+
+    <!-- SweetAlert2 -->
+    <script src="/js/security.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- JavaScript de Nómina -->
+    <script src="nomina.js"></script>
+    <!-- Verificar token -->
+    <script>
+        function obtenerTokenNomina() {
+            try {
+                const sesStr = localStorage.getItem("Gestion_v14_session") || localStorage.getItem("Gestor-de-Trabajadores_v16_session");
+                if (!sesStr) return null;
+                const ses = JSON.parse(sesStr);
+                return ses.token || ses.accessToken || ses.jwt || null;
+            } catch(e) {
+                return null;
+            }
+        }
+        window._TOKEN_NOMINA = obtenerTokenNomina();
+    </script>
+</body>
+</html>

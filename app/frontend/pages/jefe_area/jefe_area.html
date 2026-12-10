@@ -1,0 +1,346 @@
+﻿<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestion - Panel Jefe de Área</title>
+    <meta name="description" content="Panel del Jefe de Área - Gestion">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/core.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/main.min.css">
+    <link rel="stylesheet" href="jefe_area.css">
+</head>
+<body>
+    <!-- Loading Bar -->
+    <div class="loading-bar" id="loadingBar"></div>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo"></div>
+                <h2>Gestion<span>v14</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">Navegación</div>
+                <a class="nav-link active" href="#" data-page="dashboard"><i class="fas fa-chart-bar"></i><span>Dashboard</span></a>
+                <a class="nav-link" href="#" data-page="equipo"><i class="fas fa-users"></i><span>Mi Equipo</span></a>
+                <a class="nav-link" href="#" data-page="asignaciones"><i class="fas fa-tasks"></i><span>Asignaciones</span></a>
+                <a class="nav-link" href="#" data-page="calendario"><i class="fas fa-calendar-alt"></i><span>Calendario</span></a>
+                <a class="nav-link" href="#" data-page="solicitudes"><i class="fas fa-hand-paper"></i><span>Solicitudes</span></a>
+                <div class="nav-section" style="margin-top: 16px;">Gestión</div>
+                <a class="nav-link" href="#" data-page="asistencia"><i class="fas fa-clock"></i><span>Asistencia</span></a>
+                <a class="nav-link" href="#" data-page="evaluaciones"><i class="fas fa-star"></i><span>Evaluaciones</span></a>
+                <a class="nav-link" href="#" data-page="incidencias"><i class="fas fa-exclamation-triangle"></i><span>Incidencias</span></a>
+                <div class="nav-section" style="margin-top: 16px;">Reportes</div>
+                <a class="nav-link" href="#" data-page="reportes"><i class="fas fa-file-alt"></i><span>Reportes</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar" style="background: #10b981;">JA</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Jefe de Área</div>
+                        <div class="user-role" id="userRole">Jefe de Área</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 12px;">
+                    <button class="btn-icon" id="themeToggle" title="Cambiar tema"><i class="fas fa-moon"></i></button>
+                    <button class="btn-icon" id="contrastToggle" title="Alto contraste"><i class="fas fa-eye"></i></button>
+                    <button class="btn-icon" id="kioskToggle" title="Modo quiosco"><i class="fas fa-expand"></i></button>
+                    <button class="btn-icon" id="logoutBtn" title="Cerrar sesión"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </aside>
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <!-- Main -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1>Panel de Área</h1>
+                    <p>Gestión de mi equipo, asignaciones y seguimiento</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="solicitarApoyo()">
+                        <i class="fas fa-hand-paper"></i> Solicitar Apoyo
+                    </button>
+                    <button class="btn btn-secondary" onclick="refrescarTodo()">
+                        <i class="fas fa-sync-alt"></i> Refrescar
+                    </button>
+                </div>
+            </div>
+            <!-- Stats -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-value" id="totalEquipo">0</div>
+                    <div class="stat-label">Total Mi Equipo</div>
+                    <div class="stat-bg-icon"><i class="fas fa-users"></i></div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                    <div class="stat-value" id="disponibles">0</div>
+                    <div class="stat-label">Disponibles</div>
+                    <div class="stat-bg-icon"><i class="fas fa-user-check"></i></div>
+                </div>
+                <div class="stat-card yellow">
+                    <div class="stat-icon"><i class="fas fa-clipboard-check"></i></div>
+                    <div class="stat-value" id="asignados">0</div>
+                    <div class="stat-label">Asignados</div>
+                    <div class="stat-bg-icon"><i class="fas fa-clipboard-check"></i></div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                    <div class="stat-value" id="asignacionesActivas">0</div>
+                    <div class="stat-label">Asignaciones Activas</div>
+                    <div class="stat-bg-icon"><i class="fas fa-calendar-check"></i></div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-icon"><i class="fas fa-exclamation-circle"></i></div>
+                    <div class="stat-value" id="incidenciasPendientes">0</div>
+                    <div class="stat-label">Incidencias Pendientes</div>
+                    <div class="stat-bg-icon"><i class="fas fa-exclamation-circle"></i></div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon"><i class="fas fa-hand-paper"></i></div>
+                    <div class="stat-value" id="solicitudesPendientes">0</div>
+                    <div class="stat-label">Solicitudes Pendientes</div>
+                    <div class="stat-bg-icon"><i class="fas fa-hand-paper"></i></div>
+                </div>
+            </div>
+            <!-- Tabs -->
+            <div class="content-card">
+                <div class="card-header" style="flex-wrap: wrap;">
+                    <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+                        <button class="btn btn-sm tab-btn active" data-tab="equipo" onclick="cambiarTab('equipo')" style="background: var(--primary); color: white;">
+                            <i class="fas fa-users"></i> Mi Equipo
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="calendario" onclick="cambiarTab('calendario')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-calendar-alt"></i> Calendario
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="asistencia" onclick="cambiarTab('asistencia')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-clock"></i> Asistencia
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="evaluaciones" onclick="cambiarTab('evaluaciones')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-star"></i> Evaluaciones
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="solicitudes" onclick="cambiarTab('solicitudes')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-hand-paper"></i> Solicitudes
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="incidencias" onclick="cambiarTab('incidencias')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-exclamation-triangle"></i> Incidencias
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="asignaciones" onclick="cambiarTab('asignaciones')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-tasks"></i> Asignaciones
+                        </button>
+                        <button class="btn btn-sm tab-btn" data-tab="reportes" onclick="cambiarTab('reportes')" style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            <i class="fas fa-file-alt"></i> Reportes
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Tab: Equipo -->
+                    <div class="tab-content active" id="tabEquipo">
+                        <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <div class="search-box" style="max-width: 300px;">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" placeholder="Buscar en equipo..." oninput="buscarEquipo()">
+                            </div>
+                            <select class="form-control" id="rolFilter" onchange="buscarEquipo()" style="min-width: 140px;">
+                                <option value="">Todos los roles</option>
+                                <option value="Operario">Operario</option>
+                                <option value="Supervisor">Supervisor</option>
+                                <option value="Programador">Programador</option>
+                            </select>
+                            <select class="form-control" id="estadoFilter" onchange="buscarEquipo()" style="min-width: 140px;">
+                                <option value="">Todos los estados</option>
+                                <option value="disponible">Disponibles</option>
+                                <option value="asignado">Asignados</option>
+                            </select>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table responsive-cards">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Cédula</th>
+                                        <th>Rol</th>
+                                        <th>Turno</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teamBody">
+                                    <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                                        <i class="fas fa-spinner fa-spin"></i> Cargando equipo...
+                                    </td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="teamPagination"></div>
+                    </div>
+                    <!-- Tab: Calendario -->
+                    <div class="tab-content" id="tabCalendario" style="display: none;">
+                        <div id="calendar"></div>
+                    </div>
+                    <!-- Tab: Asistencia -->
+                    <div class="tab-content" id="tabAsistencia" style="display: none;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div class="content-card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-user-check" style="color: var(--success);"></i> Mi Asistencia</h3>
+                                </div>
+                                <div class="card-body" style="text-align: center;">
+                                    <div style="font-size: 48px; margin-bottom: 12px;" id="asistenciaIcon"></div>
+                                    <div style="font-size: 18px; font-weight: 600;" id="asistenciaEstado">No registrado</div>
+                                    <div style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;" id="asistenciaHora">--:--</div>
+                                    <button class="asistencia-btn check-in" id="checkInBtn" onclick="registrarCheckIn()">
+                                        <i class="fas fa-sign-in-alt"></i> Check-in
+                                    </button>
+                                    <button class="asistencia-btn check-out" id="checkOutBtn" onclick="registrarCheckOut()" style="display: none;">
+                                        <i class="fas fa-sign-out-alt"></i> Check-out
+                                    </button>
+                                    <div style="margin-top: 16px; font-size: 12px; color: var(--text-muted);">
+                                        <span id="asistenciaTotalHoras">Horas trabajadas hoy: 0h</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="content-card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-chart-bar" style="color: var(--accent);"></i> Resumen Semanal</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div id="asistenciaSemanal">
+                                        <div style="text-align: center; padding: 20px; color: var(--text-muted);">
+                                            <i class="fas fa-chart-line fa-2x"></i>
+                                            <p style="margin-top: 8px;">Cargando resumen...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tab: Evaluaciones -->
+                    <div class="tab-content" id="tabEvaluaciones" style="display: none;">
+                        <div style="margin-bottom: 12px;">
+                            <button class="btn btn-sm btn-primary" onclick="crearEvaluacion()">
+                                <i class="fas fa-plus"></i> Nueva Evaluación
+                            </button>
+                        </div>
+                        <div id="evaluacionesContainer">
+                            <div style="text-align: center; padding: 20px; color: var(--text-muted);">
+                                <i class="fas fa-spinner fa-spin"></i> Cargando evaluaciones...
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tab: Solicitudes -->
+                    <div class="tab-content" id="tabSolicitudes" style="display: none;">
+                        <div style="margin-bottom: 12px;">
+                            <button class="btn btn-sm btn-primary" onclick="solicitarApoyo()">
+                                <i class="fas fa-plus"></i> Nueva Solicitud
+                            </button>
+                        </div>
+                        <div id="solicitudesContainer">
+                            <div style="text-align: center; padding: 20px; color: var(--text-muted);">
+                                <i class="fas fa-spinner fa-spin"></i> Cargando solicitudes...
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tab: Incidencias -->
+                    <div class="tab-content" id="tabIncidencias" style="display: none;">
+                        <div style="margin-bottom: 12px;">
+                            <button class="btn btn-sm btn-primary" onclick="crearIncidencia()">
+                                <i class="fas fa-plus"></i> Reportar Incidencia
+                            </button>
+                        </div>
+                        <div id="incidenciasContainer">
+                            <div style="text-align: center; padding: 20px; color: var(--text-muted);">
+                                <i class="fas fa-spinner fa-spin"></i> Cargando incidencias...
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tab: Asignaciones -->
+                    <div class="tab-content" id="tabAsignaciones" style="display: none;">
+                        <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-sm btn-primary" onclick="nuevaAsignacion()">
+                                <i class="fas fa-plus"></i> Nueva Asignación
+                            </button>
+                            <select class="form-control" id="filtroEstadoAsig" onchange="cargarAsignaciones()" style="min-width: 140px;">
+                                <option value="">Todos los estados</option>
+                                <option value="activa">Activas</option>
+                                <option value="finalizada">Finalizadas</option>
+                                <option value="cancelada">Canceladas</option>
+                            </select>
+                        </div>
+                        <div id="asignacionesContainer">
+                            <div style="text-align: center; padding: 20px; color: var(--text-muted);">
+                                <i class="fas fa-spinner fa-spin"></i> Cargando asignaciones...
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tab: Reportes -->
+                    <div class="tab-content" id="tabReportes" style="display: none;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                            <div class="reporte-card" onclick="generarReporte('equipo')">
+                                <div class="reporte-icon" style="color: var(--primary);"><i class="fas fa-users"></i></div>
+                                <div class="reporte-title">Reporte de Equipo</div>
+                                <div class="reporte-desc">Listado completo de miembros del equipo con sus datos</div>
+                            </div>
+                            <div class="reporte-card" onclick="generarReporte('asistencias')">
+                                <div class="reporte-icon" style="color: var(--success);"><i class="fas fa-clock"></i></div>
+                                <div class="reporte-title">Reporte de Asistencias</div>
+                                <div class="reporte-desc">Registro de asistencias y horas trabajadas</div>
+                            </div>
+                            <div class="reporte-card" onclick="generarReporte('evaluaciones')">
+                                <div class="reporte-icon" style="color: var(--warning);"><i class="fas fa-star"></i></div>
+                                <div class="reporte-title">Reporte de Evaluaciones</div>
+                                <div class="reporte-desc">Evaluaciones de desempeño del equipo</div>
+                            </div>
+                            <div class="reporte-card" onclick="generarReporte('incidencias')">
+                                <div class="reporte-icon" style="color: var(--error);"><i class="fas fa-exclamation-triangle"></i></div>
+                                <div class="reporte-title">Reporte de Incidencias</div>
+                                <div class="reporte-desc">Incidencias reportadas y su estado actual</div>
+                            </div>
+                            <div class="reporte-card" onclick="generarReporte('solicitudes')">
+                                <div class="reporte-icon" style="color: var(--info);"><i class="fas fa-hand-paper"></i></div>
+                                <div class="reporte-title">Reporte de Solicitudes</div>
+                                <div class="reporte-desc">Solicitudes de apoyo realizadas por el equipo</div>
+                            </div>
+                            <div class="reporte-card" onclick="generarReporte('general')">
+                                <div class="reporte-icon" style="color: var(--accent);"><i class="fas fa-chart-pie"></i></div>
+                                <div class="reporte-title">Reporte General</div>
+                                <div class="reporte-desc">Resumen completo del área con todas las métricas</div>
+                            </div>
+                        </div>
+                        <div id="reporteResultado" style="display: none;">
+                            <div class="content-card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-file-alt"></i> <span id="reporteTitulo">Reporte</span></h3>
+                                    <div>
+                                        <button class="btn btn-sm btn-secondary" onclick="descargarReporte()">
+                                            <i class="fas fa-download"></i> Descargar
+                                        </button>
+                                        <button class="btn btn-sm btn-secondary" onclick="imprimirReporte()">
+                                            <i class="fas fa-print"></i> Imprimir
+                                        </button>
+                                        <button class="btn btn-sm btn-secondary" onclick="cerrarReporte()">
+                                            <i class="fas fa-times"></i> Cerrar
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body" id="reporteContenido"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/security.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/main.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/locales/es.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="jefe_area.js"></script>
+</body>
+</html>
